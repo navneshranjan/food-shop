@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Product from "./components/product/Product";
+import { useCart } from "react-use-cart";
 
 import { collection, getDocs, addDoc } from "firebase/firestore";
 import { db } from "./firebase";
@@ -12,7 +13,11 @@ const App = () => {
     const data = await getDocs(collection(db, "products"));
     const productArray = [];
     data.forEach((ele) => {
-      productArray.push(ele.data());
+      let arrObj = { id: ele.id };
+      productArray.push({
+        ...arrObj,
+        ...ele.data(),
+      });
     });
     setProduct(productArray);
   };
@@ -35,6 +40,8 @@ const App = () => {
       console.error("Error adding document: ", e);
     }
   };
+  const { addItem, items } = useCart();
+  console.log(items);
   return (
     <div>
       <div className="container">
@@ -46,7 +53,15 @@ const App = () => {
       <input id="price" type="number" placeholder="price" />
       <button onClick={addProduct}>Add Product</button> */}
       <div className="products">
-        {product && product.map((e, i) => <Product key={i} item={e} />)}
+        {product &&
+          product.map((e) => {
+            return (
+              <div>
+                <Product key={e.id} {...e} item={e} />
+                <button onClick={() => addItem(e)}>Add to cart</button>
+              </div>
+            );
+          })}
       </div>
     </div>
   );
